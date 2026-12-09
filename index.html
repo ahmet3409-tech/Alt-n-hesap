@@ -1,0 +1,201 @@
+ 
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#101010">
+<title>Gold Track</title>
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #101010;
+  color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  padding: 24px;
+  padding-top: max(24px, env(safe-area-inset-top));
+}
+main {
+  max-width: 500px;
+  margin: auto;
+}
+h1 {
+  color: #d4af37;
+  text-align: center;
+  letter-spacing: 4px;
+  font-size: 25px;
+}
+.subtitle {
+  text-align: center;
+  color: #888;
+  margin-bottom: 30px;
+}
+.card {
+  background: #1c1c1e;
+  padding: 22px;
+  border-radius: 22px;
+  margin-bottom: 18px;
+  border: 1px solid #303030;
+}
+label {
+  display: block;
+  color: #b0b0b0;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+input, select {
+  width: 100%;
+  padding: 15px;
+  margin-bottom: 18px;
+  border: 1px solid #383838;
+  border-radius: 12px;
+  background: #111;
+  color: white;
+  font-size: 17px;
+}
+.balance {
+  font-size: 34px;
+  font-weight: bold;
+  color: #e6c66b;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.line {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid #333;
+  font-size: 14px;
+}
+button {
+  width: 100%;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #e8cb77, #b58b25);
+  color: #111;
+  padding: 17px;
+  font-size: 17px;
+  font-weight: bold;
+}
+.footer {
+  text-align: center;
+  color: #777;
+  font-size: 12px;
+}
+</style>
+</head>
+<body>
+<main>
+<h1>GOLD TRACK</h1>
+<p class="subtitle">Kişisel Altın Hesabım</p>
+
+<div class="card">
+  <label>TOPLAM GÜNCEL DEĞER</label>
+  <div class="balance" id="total">₺0,00</div>
+  <div class="line">
+    <span>Toplam maliyet</span>
+    <strong id="cost">₺0,00</strong>
+  </div>
+  <div class="line">
+    <span>Kâr / Zarar</span>
+    <strong id="profit">₺0,00</strong>
+  </div>
+  <div class="line">
+    <span>Getiri oranı</span>
+    <strong id="percent">%0,00</strong>
+  </div>
+</div>
+
+<div class="card">
+  <label>Altın türü</label>
+  <select id="type">
+    <option>Gram Altın</option>
+    <option>Çeyrek Altın</option>
+    <option>Yarım Altın</option>
+    <option>Tam Altın</option>
+    <option>Cumhuriyet Altını</option>
+    <option>22 Ayar Bilezik (gram)</option>
+  </select>
+
+  <label>Miktar (gram veya adet)</label>
+  <input id="amount" type="number" inputmode="decimal"
+    min="0" step="any" placeholder="0">
+
+  <label>Birim alış fiyatınız (TL)</label>
+  <input id="buy" type="number" inputmode="decimal"
+    min="0" step="any" placeholder="0">
+
+  <label>Güncel birim bozdurma fiyatı (TL)</label>
+  <input id="current" type="number" inputmode="decimal"
+    min="0" step="any" placeholder="0">
+
+  <button onclick="calculate()">HESAPLA VE KAYDET</button>
+</div>
+
+<p class="footer">GOLD TRACK • Kişisel Finans Asistanı</p>
+</main>
+
+<script>
+const el = id => document.getElementById(id);
+const money = value => value.toLocaleString("tr-TR", {
+  style: "currency",
+  currency: "TRY"
+});
+
+function calculate(save = true) {
+  const amount = Number(el("amount").value);
+  const buy = Number(el("buy").value);
+  const current = Number(el("current").value);
+
+  if ([amount, buy, current].some(v => !Number.isFinite(v) || v < 0)) {
+    alert("Geçerli bir değer giriniz.");
+    return;
+  }
+
+  const cost = amount * buy;
+  const total = amount * current;
+  const profit = total - cost;
+  const percent = cost > 0 ? profit / cost * 100 : 0;
+  const color = profit >= 0 ? "#30d158" : "#ff453a";
+
+  el("total").textContent = money(total);
+  el("cost").textContent = money(cost);
+  el("profit").textContent = money(profit);
+  el("profit").style.color = color;
+  el("percent").textContent = "%" + percent.toLocaleString("tr-TR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+  el("percent").style.color = color;
+
+  if (save) {
+    try {
+      localStorage.setItem("goldTrack", JSON.stringify({
+        type: el("type").value,
+        amount, buy, current
+      }));
+    } catch (e) {
+      alert("Hesaplandı ancak bilgiler kaydedilemedi.");
+    }
+  }
+}
+
+try {
+  const saved = JSON.parse(localStorage.getItem("goldTrack"));
+  if (saved) {
+    el("type").value = saved.type;
+    el("amount").value = saved.amount;
+    el("buy").value = saved.buy;
+    el("current").value = saved.current;
+    calculate(false);
+  }
+} catch (e) {}
+</script>
+</body>
+</html>
