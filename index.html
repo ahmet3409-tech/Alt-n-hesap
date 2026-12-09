@@ -1,4 +1,3 @@
- 
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -6,196 +5,460 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#101010">
+<meta name="theme-color" content="#101113">
 <title>Gold Track</title>
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+margin:0;background:#101113;color:white;
+font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+padding:calc(20px + env(safe-area-inset-top)) 18px 120px;
+color-scheme:dark
 }
-body {
-  margin: 0;
-  background: #101010;
-  color: #ffffff;
-  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-  padding: 24px;
-  padding-top: max(24px, env(safe-area-inset-top));
+main{max-width:540px;margin:auto}
+h1{color:#e4c47d;font-size:25px;margin:0}
+h2{font-size:20px;margin:24px 0 14px}
+.card{
+background:#202124;border:1px solid #303136;
+border-radius:22px;padding:18px;margin:14px 0
 }
-main {
-  max-width: 500px;
-  margin: auto;
+.hero{
+background:linear-gradient(145deg,#30291d,#202124);
+border-color:#51452d
 }
-h1 {
-  color: #d4af37;
-  text-align: center;
-  letter-spacing: 4px;
-  font-size: 25px;
+.small{font-size:12px;color:#96979e;line-height:1.6}
+.balance{
+font-size:35px;font-weight:750;color:#e4c47d;
+letter-spacing:-1.3px;margin:12px 0;overflow-wrap:anywhere
 }
-.subtitle {
-  text-align: center;
-  color: #888;
-  margin-bottom: 30px;
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.line{padding:14px 0;border-bottom:1px solid #34353a}
+.line:last-child{border:0}
+.green{color:#34c759}
+.red{color:#ff453a}
+.gold{color:#e4c47d}
+button{
+border:0;border-radius:12px;padding:12px;
+background:#303136;color:white;font-size:14px
 }
-.card {
-  background: #1c1c1e;
-  padding: 22px;
-  border-radius: 22px;
-  margin-bottom: 18px;
-  border: 1px solid #303030;
+.primary{
+width:100%;padding:17px;font-weight:bold;
+background:linear-gradient(135deg,#ecd18a,#ba9448);
+color:#111
 }
-label {
-  display: block;
-  color: #b0b0b0;
-  font-size: 14px;
-  margin-bottom: 8px;
+.link{background:none;color:#e4c47d}
+label{display:block;font-size:13px;color:#aaa;margin:14px 0 8px}
+input,select{
+width:100%;padding:15px;border-radius:12px;
+border:1px solid #383838;background:#151618;
+color:white;font-size:16px;margin-bottom:12px
 }
-input, select {
-  width: 100%;
-  padding: 15px;
-  margin-bottom: 18px;
-  border: 1px solid #383838;
-  border-radius: 12px;
-  background: #111;
-  color: white;
-  font-size: 17px;
+.page{display:none}
+.page.active{display:block}
+.market{
+display:grid;grid-template-columns:1.3fr 1fr 1fr;
+gap:6px;font-size:13px;padding:15px 0;
+border-bottom:1px solid #34353a
 }
-.balance {
-  font-size: 34px;
-  font-weight: bold;
-  color: #e6c66b;
-  margin: 12px 0;
-  overflow-wrap: anywhere;
+.market span:not(:first-child){text-align:right}
+.coin{
+width:42px;height:42px;flex-shrink:0;
+display:grid;place-items:center;
+background:#423624;color:#e4c47d;border-radius:13px;
+font-size:25px
 }
-.line {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 12px 0;
-  border-bottom: 1px solid #333;
-  font-size: 14px;
+nav{
+position:fixed;bottom:0;left:0;right:0;
+background:#191a1e;border-top:1px solid #333;
+display:flex;padding:12px 4px calc(12px + env(safe-area-inset-bottom))
 }
-button {
-  width: 100%;
-  border: none;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #e8cb77, #b58b25);
-  color: #111;
-  padding: 17px;
-  font-size: 17px;
-  font-weight: bold;
-}
-.footer {
-  text-align: center;
-  color: #777;
-  font-size: 12px;
-}
+nav button{flex:1;background:none;color:#888;font-size:11px}
+nav button.active{color:#e4c47d}
+nav b{display:block;font-size:25px;margin-bottom:5px}
+.periods{display:flex;justify-content:space-between}
+.periods button{background:none;color:#999;padding:8px}
+.periods button.active{color:#e4c47d;background:#423624}
+#chart{height:115px;display:grid;place-items:center;margin:18px 0}
+#chart svg{width:100%;height:115px}
+.right{text-align:right}
 </style>
 </head>
 <body>
 <main>
-<h1>GOLD TRACK</h1>
-<p class="subtitle">Kişisel Altın Hesabım</p>
+<header class="row">
+<div>
+<h1>Gold Track</h1>
+<div class="small" id="status">Fiyatlar yükleniyor...</div>
+</div>
+<button onclick="loadPrices()" style="font-size:23px">↻</button>
+</header>
 
-<div class="card">
-  <label>TOPLAM GÜNCEL DEĞER</label>
-  <div class="balance" id="total">₺0,00</div>
-  <div class="line">
-    <span>Toplam maliyet</span>
-    <strong id="cost">₺0,00</strong>
-  </div>
-  <div class="line">
-    <span>Kâr / Zarar</span>
-    <strong id="profit">₺0,00</strong>
-  </div>
-  <div class="line">
-    <span>Getiri oranı</span>
-    <strong id="percent">%0,00</strong>
-  </div>
+<section id="home" class="page active">
+<div class="card hero">
+<div class="small">TOPLAM VARLIĞIM</div>
+<div class="balance" id="total">—</div>
+<div id="profit">Fiyat bekleniyor</div>
+<div id="chart"></div>
+<div class="periods">
+<button onclick="period(1,this)">1G</button>
+<button onclick="period(7,this)">1H</button>
+<button class="active" onclick="period(30,this)">1A</button>
+<button onclick="period(365,this)">1Y</button>
+<button onclick="period(0,this)">Tümü</button>
+</div>
 </div>
 
 <div class="card">
-  <label>Altın türü</label>
-  <select id="type">
-    <option>Gram Altın</option>
-    <option>Çeyrek Altın</option>
-    <option>Yarım Altın</option>
-    <option>Tam Altın</option>
-    <option>Cumhuriyet Altını</option>
-    <option>22 Ayar Bilezik (gram)</option>
-  </select>
-
-  <label>Miktar (gram veya adet)</label>
-  <input id="amount" type="number" inputmode="decimal"
-    min="0" step="any" placeholder="0">
-
-  <label>Birim alış fiyatınız (TL)</label>
-  <input id="buy" type="number" inputmode="decimal"
-    min="0" step="any" placeholder="0">
-
-  <label>Güncel birim bozdurma fiyatı (TL)</label>
-  <input id="current" type="number" inputmode="decimal"
-    min="0" step="any" placeholder="0">
-
-  <button onclick="calculate()">HESAPLA VE KAYDET</button>
+<div class="row line">
+<span>Toplam maliyet</span>
+<strong id="cost">—</strong>
+</div>
+<div class="row line">
+<span>Getiri oranı</span>
+<strong id="rate">—</strong>
+</div>
 </div>
 
-<p class="footer">GOLD TRACK • Kişisel Finans Asistanı</p>
+<div class="row">
+<h2>Altınlarım</h2>
+<button class="link" onclick="show('wallet')">+ Ekle</button>
+</div>
+<div id="homeAssets"></div>
+
+<div class="row">
+<h2>Altın piyasası</h2>
+<button class="link" onclick="show('market')">Tümü ›</button>
+</div>
+<div class="card" id="homeMarket"></div>
+</section>
+
+<section id="market" class="page">
+<h2>Altın Piyasası</h2>
+<div class="card" id="allMarket"></div>
+<p class="small">Kaynak: Gramhane. Alış fiyatı bozdurma, satış fiyatı satın alma fiyatıdır. Kuyumcu fiyatları farklı olabilir.</p>
+</section>
+
+<section id="wallet" class="page">
+<h2>Altın Cüzdanım</h2>
+<div class="card">
+<h3>Yeni altın ekle</h3>
+<label>Altın türü</label>
+<select id="type"></select>
+<label>Miktar (gram veya adet)</label>
+<input id="amount" inputmode="decimal" placeholder="23,8">
+<label>Birim alış fiyatı (TL)</label>
+<input id="buy" inputmode="decimal" placeholder="6300">
+<label>Alış tarihi</label>
+<input id="date" type="date">
+<button class="primary" onclick="addAsset()">+ ALTIN EKLE</button>
+</div>
+<h2>Kayıtlı Altınlarım</h2>
+<div id="walletAssets"></div>
+<p class="small">Kayıtlar yalnızca cihazınızda saklanır.</p>
+</section>
+
+<section id="calculator" class="page">
+<h2>Altın Hesapla</h2>
+<div class="card">
+<label>Altın türü</label>
+<select id="calcType" onchange="calculate()"></select>
+<label>İşlem türü</label>
+<select id="mode" onchange="calculate()">
+<option value="sell">Altın bozdur</option>
+<option value="buy">TL ile altın al</option>
+<option value="cost">Satın alma maliyeti</option>
+</select>
+<label id="calcLabel">Miktar</label>
+<input id="calcAmount" inputmode="decimal" oninput="calculate()" placeholder="0">
+<div class="small" id="unitPrice"></div>
+<div class="balance" id="result">—</div>
+</div>
+</section>
+
+<p class="small" style="text-align:center">GOLD TRACK • 2.0</p>
 </main>
 
+<nav>
+<button class="active" data-page="home" onclick="show('home')">
+<b>⌂</b>Ana Sayfa
+</button>
+<button data-page="market" onclick="show('market')">
+<b>↗</b>Piyasa
+</button>
+<button data-page="wallet" onclick="show('wallet')">
+<b>▣</b>Cüzdan
+</button>
+<button data-page="calculator" onclick="show('calculator')">
+<b>▦</b>Hesapla
+</button>
+</nav>
+
 <script>
-const el = id => document.getElementById(id);
-const money = value => value.toLocaleString("tr-TR", {
-  style: "currency",
-  currency: "TRY"
+const $=id=>document.getElementById(id);
+const types={
+gram:["Gram Altın","ALTIN","gram"],
+bilezik:["22 Ayar Bilezik","22 Ayar Bilezik","gram"],
+ayar24:["24 Ayar Altın","24 Ayar","gram"],
+ayar18:["18 Ayar Altın","18 Ayar","gram"],
+ayar14:["14 Ayar Altın","14 Ayar","gram"],
+ceyrek:["Çeyrek Altın","Çeyrek (Yeni)","adet"],
+yarim:["Yarım Altın","Yarım (Yeni)","adet"],
+tam:["Tam Altın","Ziynet Lira (Yeni)","adet"],
+cumhuriyet:["Cumhuriyet Altını","Cumhuriyet","adet"]
+};
+
+function read(key,def){
+try{return JSON.parse(localStorage.getItem(key))??def}
+catch(e){return def}
+}
+function save(key,value){
+try{localStorage.setItem(key,JSON.stringify(value));return true}
+catch(e){return false}
+}
+const num=v=>String(v).trim()?Number(String(v).replace(",",".")):NaN;
+const money=v=>Number.isFinite(v)?v.toLocaleString("tr-TR",{style:"currency",currency:"TRY"}):"—";
+const qty=v=>v.toLocaleString("tr-TR",{maximumFractionDigits:4});
+const signed=v=>(v>0?"+":"")+money(v);
+
+let assets=read("gt2Assets",null);
+if(!Array.isArray(assets)){
+assets=[];
+const old=read("goldTrack",null);
+if(old){
+const map={
+"Gram Altın":"gram",
+"22 Ayar Bilezik (gram)":"bilezik",
+"Çeyrek Altın":"ceyrek",
+"Yarım Altın":"yarim",
+"Tam Altın":"tam",
+"Cumhuriyet Altını":"cumhuriyet"
+};
+if(map[old.type]&&Number(old.amount)>0&&Number(old.buy)>0){
+assets.push({
+type:map[old.type],
+amount:Number(old.amount),
+buy:Number(old.buy),date:""
 });
+}
+}
+save("gt2Assets",assets);
+}
+assets=assets.filter(a=>types[a.type]&&a.amount>0&&a.buy>0);
 
-function calculate(save = true) {
-  const amount = Number(el("amount").value);
-  const buy = Number(el("buy").value);
-  const current = Number(el("current").value);
+let prices=read("gt2Prices",{});
+let history=read("gt2History",[]);
+let days=30,loading=false,fresh=false;
 
-  if ([amount, buy, current].some(v => !Number.isFinite(v) || v < 0)) {
-    alert("Geçerli bir değer giriniz.");
-    return;
-  }
+for(const [key,t] of Object.entries(types)){
+for(const id of ["type","calcType"]){
+const opt=document.createElement("option");
+opt.value=key;
+opt.textContent=t[0]+" ("+t[2]+")";
+$(id).appendChild(opt);
+}
+}
+$("type").value="bilezik";
 
-  const cost = amount * buy;
-  const total = amount * current;
-  const profit = total - cost;
-  const percent = cost > 0 ? profit / cost * 100 : 0;
-  const color = profit >= 0 ? "#30d158" : "#ff453a";
-
-  el("total").textContent = money(total);
-  el("cost").textContent = money(cost);
-  el("profit").textContent = money(profit);
-  el("profit").style.color = color;
-  el("percent").textContent = "%" + percent.toLocaleString("tr-TR", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  });
-  el("percent").style.color = color;
-
-  if (save) {
-    try {
-      localStorage.setItem("goldTrack", JSON.stringify({
-        type: el("type").value,
-        amount, buy, current
-      }));
-    } catch (e) {
-      alert("Hesaplandı ancak bilgiler kaydedilemedi.");
-    }
-  }
+function quote(key,side){
+const p=Number(prices?.[key]?.[side]);
+return Number.isFinite(p)&&p>0?p:null;
 }
 
-try {
-  const saved = JSON.parse(localStorage.getItem("goldTrack"));
-  if (saved) {
-    el("type").value = saved.type;
-    el("amount").value = saved.amount;
-    el("buy").value = saved.buy;
-    el("current").value = saved.current;
-    calculate(false);
-  }
-} catch (e) {}
+function portfolio(){
+const cost=assets.reduce((s,a)=>s+a.amount*a.buy,0);
+const total=assets.every(a=>quote(a.type,"alis")!==null)
+?assets.reduce((s,a)=>s+a.amount*quote(a.type,"alis"),0):null;
+return {cost,total};
+}
+
+async function loadPrices(){
+if(loading)return;
+loading=true;
+$("status").textContent="Güncelleniyor...";
+const controller=new AbortController();
+const timer=setTimeout(()=>controller.abort(),12000);
+try{
+const r=await fetch("https://api.gramhane.com/v1/prices.json",{
+cache:"no-store",signal:controller.signal
+});
+if(!r.ok)throw Error();
+const d=await r.json();
+if(d.meta?.status!=="success")throw Error();
+const next={};
+for(const [key,t] of Object.entries(types)){
+const p=d.kurlar?.[t[1]]||d.ziynet_ve_diger?.[t[1]];
+if(p)next[key]={alis:Number(p.alis),satis:Number(p.satis)};
+}
+if(!Object.keys(next).length)throw Error();
+prices=next;
+const stamp=d.meta.tarih||"";
+save("gt2Prices",prices);
+save("gt2Time",stamp);
+const time=Date.parse(stamp.replace(" ","T")+"+03:00");
+fresh=Number.isFinite(time)&&Math.abs(Date.now()-time)<900000;
+$("status").textContent=(fresh?"Fiyat zamanı: ":"Son piyasa verisi: ")+stamp;
+record();
+}catch(e){
+fresh=false;
+$("status").textContent="Fiyat alınamadı. Son veri: "+read("gt2Time","Yok");
+}finally{
+clearTimeout(timer);
+loading=false;
+render();
+}
+}
+
+function addAsset(){
+const amount=num($("amount").value);
+const buy=num($("buy").value);
+if(!Number.isFinite(amount)||!Number.isFinite(buy)||amount<=0||buy<=0){
+alert("Geçerli miktar ve fiyat giriniz.");return;
+}
+const type=$("type").value;
+if(types[type][2]==="adet"&&!Number.isInteger(amount)){
+alert("Adet tam sayı olmalıdır.");return;
+}
+const next=[...assets,{type,amount,buy,date:$("date").value}];
+if(!save("gt2Assets",next)){
+alert("Kayıt yapılamadı.");return;
+}
+assets=next;
+$("amount").value="";
+$("buy").value="";
+$("date").value="";
+record(true);
+render();show("home");
+}
+
+function removeAsset(i){
+if(!confirm("Altın kaydı silinsin mi?"))return;
+const next=assets.filter((a,index)=>index!==i);
+if(!save("gt2Assets",next)){
+alert("Kayıt silinemedi.");return;
+}
+assets=next;
+record(true);render();
+}
+
+function list(wallet){
+if(!assets.length)return '<div class="card small">Henüz altın eklenmedi.</div>';
+return assets.map((a,i)=>{
+const t=types[a.type];
+const p=quote(a.type,"alis");
+const value=p===null?null:p*a.amount;
+const gain=value===null?null:value-a.amount*a.buy;
+return `<div class="card row">
+<div class="coin">◉</div>
+<div style="flex:1">
+<strong>${t[0]}</strong>
+<div class="small">${qty(a.amount)} ${t[2]}</div>
+${wallet?`<div class="small">Maliyet: ${money(a.amount*a.buy)}</div>`:""}
+${wallet&&/^\d{4}-\d{2}-\d{2}$/.test(a.date)?`<div class="small">${a.date}</div>`:""}
+</div>
+<div class="right">
+<strong>${money(value)}</strong>
+<div class="${gain===null?"small":gain>=0?"green":"red"}" style="font-size:12px;margin:5px 0">
+${gain===null?"Fiyat bekleniyor":signed(gain)}
+</div>
+${wallet?`<button onclick="removeAsset(${i})" class="red">Sil</button>`:""}
+</div></div>`;
+}).join("");
+}
+
+function market(keys){
+return '<div class="market small"><span>ALTIN</span><span>ALIŞ</span><span>SATIŞ</span></div>'+
+keys.map(k=>`<div class="market">
+<span>${types[k][0]}</span>
+<span>${money(quote(k,"alis"))}</span>
+<span class="gold">${money(quote(k,"satis"))}</span>
+</div>`).join("");
+}
+
+function render(){
+const {cost,total}=portfolio();
+const profit=total===null?null:total-cost;
+$("total").textContent=money(total);
+$("cost").textContent=money(cost);
+$("profit").textContent=profit===null?"Fiyat bekleniyor":signed(profit);
+$("rate").textContent=profit===null||!cost?"—":"%"+qty(profit/cost*100);
+$("profit").className=$("rate").className=profit===null?"small":profit>=0?"green":"red";
+$("homeAssets").innerHTML=list(false);
+$("walletAssets").innerHTML=list(true);
+$("homeMarket").innerHTML=market(["gram","bilezik","ceyrek","yarim"]);
+$("allMarket").innerHTML=market(Object.keys(types));
+draw();calculate();
+}
+
+function record(force=false){
+const {total}=portfolio();
+if(!fresh||total===null||!assets.length)return;
+const now=Date.now();
+const last=history[history.length-1];
+if(force||!last||now-last.time>=900000){
+history.push({time:now,value:total});
+history=history.slice(-35040);
+save("gt2History",history);
+}
+}
+
+function period(d,btn){
+days=d;
+document.querySelectorAll(".periods button").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");draw();
+}
+
+function draw(){
+const h=history.filter(x=>(!days||x.time>=Date.now()-days*86400000)&&Number.isFinite(x.value));
+if(h.length<2){
+$("chart").innerHTML='<span class="small">Grafik için veri birikiyor...</span>';
+return;
+}
+const min=Math.min(...h.map(x=>x.value));
+const max=Math.max(...h.map(x=>x.value));
+const duration=h[h.length-1].time-h[0].time||1;
+const points=h.map(x=>{
+const px=2+(x.time-h[0].time)/duration*316;
+const py=max===min?55:100-(x.value-min)/(max-min)*85;
+return px+","+py;
+}).join(" ");
+$("chart").innerHTML=`<svg viewBox="0 0 320 110" preserveAspectRatio="none">
+<defs><linearGradient id="g" x2="0" y2="1">
+<stop stop-color="#e4c47d" stop-opacity=".3"/>
+<stop offset="100%" stop-color="#e4c47d" stop-opacity="0"/>
+</linearGradient></defs>
+<polygon points="2,110 ${points} 318,110" fill="url(#g)"/>
+<polyline points="${points}" fill="none" stroke="#e4c47d" stroke-width="2.5"/>
+</svg>`;
+}
+
+function calculate(){
+const key=$("calcType").value;
+const mode=$("mode").value;
+const a=num($("calcAmount").value);
+const p=quote(key,mode==="sell"?"alis":"satis");
+const unit=types[key][2];
+$("calcLabel").textContent=mode==="buy"?"Bütçe (TL)":"Miktar ("+unit+")";
+$("unitPrice").textContent="Birim fiyat: "+money(p);
+if(p===null||!Number.isFinite(a)||a<0){
+$("result").textContent="—";return;
+}
+$("result").textContent=mode==="buy"
+?qty(unit==="adet"?Math.floor(a/p):Math.floor(a/p*10000)/10000)+" "+unit
+:money(a*p);
+}
+
+function show(name){
+document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===name));
+document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+window.scrollTo(0,0);
+}
+
+render();
+loadPrices();
+setInterval(()=>{if(!document.hidden)loadPrices()},60000);
+document.addEventListener("visibilitychange",()=>{
+if(!document.hidden)loadPrices();
+});
 </script>
 </body>
 </html>
