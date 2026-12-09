@@ -278,9 +278,7 @@ $("status").textContent="Güncelleniyor...";
 const controller=new AbortController();
 const timer=setTimeout(()=>controller.abort(),12000);
 try{
-const r=await fetch("https://api.gramhane.com/v1/prices.json",{
-cache:"no-store",signal:controller.signal
-});
+const r=await fetch("https://api.gramhane.com/v1/prices.json");
 if(!r.ok)throw Error();
 const d=await r.json();
 if(d.meta?.status!=="success")throw Error();
