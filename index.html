@@ -31,22 +31,24 @@ section,.card,.row,.asset,.market,.periods{min-width:0;max-width:100%}
 #chart svg,#marketChart svg{display:block;min-width:0;max-width:100%;touch-action:pan-y}
 .goal-ring{max-width:100%}
 .periods button{touch-action:manipulation;min-height:36px}
+
+.graph-switch{display:flex;gap:6px;margin:17px 0 8px;padding:4px;background:#17181a;border-radius:12px}.graph-switch button{flex:1;min-width:0;font-size:12px;padding:10px 5px;color:var(--muted);background:transparent;touch-action:manipulation}.graph-switch button.active{background:#423624;color:var(--gold)}.graph-heading{margin-top:8px}.chartread{min-height:22px}#chartInfo{margin-bottom:6px}
 </style>
 </head>
 <body><main>
-<header class="row"><div><h1>Gold Track</h1><div class="small">Kişisel altın cüzdanım · 4.2</div></div><button id="refresh" onclick="loadPrices()" aria-label="Fiyatları yenile" style="font-size:23px">↻</button></header>
+<header class="row"><div><h1>Gold Track</h1><div class="small">Kişisel altın cüzdanım · 4.4</div></div><button id="refresh" onclick="loadPrices()" aria-label="Fiyatları yenile" style="font-size:23px">↻</button></header>
 <p id="status" class="small" role="status">Fiyatlar yükleniyor…</p>
 <section id="home" class="page active">
-<div class="card hero"><div class="small">TOPLAM VARLIĞIM · BOZDURMA DEĞERİ</div><div class="balance" id="total">—</div><div id="profit">—</div><div id="chart"></div><div id="chartRead" class="chartread" aria-live="off"></div><div id="chartInfo" class="small"></div><div class="periods"><button onclick="setPeriod(1,this)">1G</button><button onclick="setPeriod(7,this)">1H</button><button class="active" onclick="setPeriod(30,this)">1A</button><button onclick="setPeriod(90,this)">3A</button><button onclick="setPeriod(365,this)">1Y</button><button onclick="setPeriod(0,this)">Tümü</button></div></div>
+<div class="card hero"><div class="small">TOPLAM VARLIĞIM · BOZDURMA DEĞERİ</div><div class="balance" id="total">—</div><div id="profit">—</div><div class="graph-switch" role="group" aria-label="Grafik türü"><button id="personalGraph" class="active" onclick="setGraphMode('personal')" aria-pressed="true">Birikimim</button><button id="goldGraph" onclick="setGraphMode('gold')" aria-pressed="false">Gram altın geçmişi</button></div><div id="graphHeading" class="small graph-heading">Kişisel birikim değeri</div><div id="chart"></div><div id="chartRead" class="chartread" aria-live="off"></div><div id="chartInfo" class="small"></div><button class="link" id="retryPurchase" hidden onclick="loadPurchaseArchive(true)">Geçmişi yeniden yükle</button><div class="small" id="purchaseNote"></div><div class="periods"><button aria-pressed="false" onclick="setPeriod(1,this)">1G</button><button onclick="setPeriod(7,this)">1H</button><button onclick="setPeriod(30,this)">1A</button><button onclick="setPeriod(90,this)">3A</button><button onclick="setPeriod(365,this)">1Y</button><button class="active" aria-pressed="true" onclick="setPeriod(0,this)">Tümü</button></div></div>
 <div class="card"><div class="row line"><span>Toplam maliyet</span><strong id="cost">—</strong></div><div class="row line"><span>Getiri oranı</span><strong id="rate">—</strong></div></div>
 <div id="homeGoal"></div><div class="row"><h2>Altınlarım</h2><button class="link" onclick="openForm()">+ Ekle</button></div><div class="card" id="homeAssets"></div>
 <div class="row"><h2>Altın piyasası</h2><button class="link" onclick="showPage('market')">Tümü ›</button></div><div class="card" id="homeMarket"></div></section>
 <section id="market" class="page"><h2>Altın Piyasası</h2><div class="card archive-controls"><h3>Geçmiş piyasa fiyatları</h3><label for="archiveType">Altın türü</label><select id="archiveType" onchange="loadArchive()"><option value="gram">Gram altın</option><option value="ceyrek">Çeyrek altın</option></select><div class="periods" id="archivePeriods"><button onclick="setArchivePeriod(7,this)">1H</button><button class="active" onclick="setArchivePeriod(30,this)">1A</button><button onclick="setArchivePeriod(90,this)">3A</button><button onclick="setArchivePeriod(365,this)">1Y</button><button onclick="setArchivePeriod(0,this)">Tümü</button></div><div id="marketChart"></div><div id="marketRead" class="chartread"></div><div id="archiveInfo" class="small">Arşiv henüz yüklenmedi.</div><p class="small">Günlük kapanış fiyatları; kişisel bozdurma değeri değildir. <a href="https://github.com/DolarKac/turkish-lira-fx-gold-dataset">Arşiv: DolarKaç</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p><button class="link" onclick="loadArchive(true)">Arşivi yenile</button></div><div class="card" id="allMarket"></div><p id="indicative" class="small"></p><p class="small">Alış: kuyumcunun sizden aldığı fiyat. Satış: size sattığı fiyat. Gerçek işlem fiyatı farklı olabilir.</p></section>
-<section id="wallet" class="page"><div class="row"><h2>Altın Cüzdanım</h2><button class="link" onclick="openForm()">+ Ekle</button></div><div class="card" id="formCard" hidden><div class="row"><h3 id="formTitle">Yeni altın</h3><button class="link" onclick="closeForm()">Kapat</button></div><form id="assetForm"><label for="type">Altın türü</label><select id="type"></select><label for="amount" id="amountLabel">Miktar</label><input id="amount" inputmode="decimal" placeholder="23,8" required><label for="buy">Birim alış fiyatı (TL)</label><input id="buy" inputmode="decimal" placeholder="6300" required><label for="date">Alış tarihi (isteğe bağlı)</label><input id="date" type="date"><button class="primary" type="submit">KAYDET</button></form></div><div id="walletAssets"></div><p class="small">Kayıtlar cihazında saklanır. Uygulama veya site verilerini silersen kaybolabilir.</p></section>
+<section id="wallet" class="page"><div class="row"><h2>Altın Cüzdanım</h2><button class="link" onclick="openForm()">+ Ekle</button></div><div class="card" id="formCard" hidden><div class="row"><h3 id="formTitle">Yeni altın</h3><button class="link" onclick="closeForm()">Kapat</button></div><form id="assetForm"><label for="type">Altın türü</label><select id="type"></select><label for="amount" id="amountLabel">Miktar</label><input id="amount" inputmode="decimal" placeholder="23,8" required><label for="buy">Birim alış fiyatı (TL)</label><input id="buy" inputmode="decimal" placeholder="6300" required><label for="date">Alış tarihi (isteğe bağlı)</label><input id="date" type="date"><p class="small">Boş bırakırsan arşivde birim alış fiyatına yakın tarih aranır. Tahmin kesin alış tarihi değildir.</p><button class="primary" type="submit">KAYDET</button></form></div><div id="walletAssets"></div><p class="small">Kayıtlar cihazında saklanır. Uygulama veya site verilerini silersen kaybolabilir.</p></section>
 <section id="calculator" class="page"><h2>Altın Hesapla</h2><div class="card"><label>Altın türü</label><select id="calcType"></select><label>İşlem türü</label><select id="mode"><option value="sell">Altın bozdur</option><option value="buy">TL ile altın al</option><option value="cost">Satın alma maliyeti</option></select><label id="calcLabel">Miktar</label><input id="calcAmount" inputmode="decimal" placeholder="0"><div class="small" id="unitPrice"></div><div class="balance" id="result">—</div></div></section>
 <section id="goals" class="page"><div class="row"><h2>Hedeflerim</h2><button class="link" onclick="openGoal()">+ Yeni hedef</button></div><div class="card" id="goalFormCard" hidden><div class="row"><h3 id="goalFormTitle">Yeni hedef</h3><button class="link" onclick="closeGoal()">Kapat</button></div><form id="goalForm"><label for="goalName">Hedef adı</label><input id="goalName" maxlength="80" placeholder="Örn. Araç almak" required><label for="goalPrice">Hedef tutarı (TL)</label><input id="goalPrice" inputmode="decimal" placeholder="1800000" required><label for="goalCash">Ek nakit birikim (TL, isteğe bağlı)</label><input id="goalCash" inputmode="decimal" placeholder="0"><button class="primary" type="submit">HEDEFİ KAYDET</button></form></div><div id="goalList"></div><p class="small">Her hedef, cüzdanındaki tüm altınların güncel bozdurma değeri ve o hedefe yazdığın ek nakit üzerinden ayrı ayrı hesaplanır. Hedefler arasında para bölüştürülmez. Fiyatlar değiştikçe ilerleme otomatik değişir.</p></section><p class="small" id="source">Kaynaklar: <a href="https://dolarkac.com/">DolarKaç</a> · <a href="https://api.gramhane.com/">Gramhane</a></p>
 <details id="manual"><summary>Fiyat bağlantısı ve yedek veri girişi</summary><p class="small" id="errors"></p><p class="small">Otomatik bağlantı çalışmazsa <a href="https://api.gramhane.com/v1/prices.json" target="_blank" rel="noopener">fiyat verisini aç</a>, tamamını kopyalayıp aşağıya yapıştır. Bu işlem yalnızca piyasa fiyatlarını alır.</p><textarea id="raw" placeholder="JSON fiyat verisini buraya yapıştır"></textarea><button class="primary" onclick="importPrices()">FİYATLARI AKTAR</button></details>
-<p class="small" style="text-align:center">GOLD TRACK 4.1</p>
+<p class="small" style="text-align:center">GOLD TRACK 4.4</p>
 </main><nav>
 <button class="active" data-page="home" onclick="showPage('home')"><svg viewBox="0 0 24 24"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg>Ana Sayfa</button>
 <button data-page="market" onclick="showPage('market')"><svg viewBox="0 0 24 24"><path d="M3 3V21H21M6 16L11 10L15 13L21 5"/></svg>Piyasa</button>
@@ -81,7 +83,9 @@ if(!save('gt2Assets',assets))alert('Cihaz depolamasına erişilemedi.');
 let cache=read('gt3Cache',null),history=read('gt3History',[]);
 if(!Array.isArray(history))history=[];
 history=history.filter(h=>h&&Number.isFinite(h.time)&&Number.isFinite(h.value)).sort((a,b)=>a.time-b.time);
-let days=30,editing=-1,busy=false;
+let days=0,editing=-1,busy=false;
+let graphMode="personal",homeArchive=null,homeArchiveBusy=false,homeArchiveError="";
+let purchaseData={},purchaseInfo=[],purchaseBusy=false,purchaseGeneration=0,purchaseError=false;
 let goals=read('gt4Goals',[]);if(!Array.isArray(goals))goals=[];goals=goals.filter(g=>g&&typeof g.name==='string'&&positive(g.target)!==null&&Number.isFinite(g.cash)&&g.cash>=0);let goalEdit=-1;
 let archiveDays=30,archiveToken=0,archiveData=null,archiveKey='',archiveLoading=false,archiveError='';
 for(const id of ['type','calcType'])$(id).innerHTML=Object.entries(types).map(([k,t])=>`<option value="${k}">${t[0]} (${t[1]})</option>`).join('');
@@ -93,11 +97,11 @@ function updateUnit(){$('amountLabel').textContent='Miktar ('+types[$('type').va
 $('type').onchange=updateUnit;
 function openForm(i=-1){editing=i;$('assetForm').reset();$('formTitle').textContent=i<0?'Yeni altın ekle':'Kaydı düzenle';const a=assets[i];$('type').value=a?a.type:'bilezik';if(a){$('amount').value=a.amount;$('buy').value=a.buy;$('date').value=a.date}updateUnit();$('formCard').hidden=false;showPage('wallet')}
 function closeForm(){editing=-1;$('formCard').hidden=true}
-$('assetForm').onsubmit=e=>{e.preventDefault();const type=$('type').value,amount=positive($('amount').value),buy=positive($('buy').value);if(amount===null||buy===null||(types[type][1]==='adet'&&!Number.isInteger(amount))){alert('Geçerli miktar ve alış fiyatı gir. Adet tam sayı olmalı.');return}const a={type,amount,buy,date:$('date').value};const next=assets.slice();if(editing<0)next.push(a);else next[editing]=a;if(!save('gt2Assets',next)){alert('Kayıt yapılamadı.');return}assets=next;closeForm();render();showPage('home');loadPrices()};
-function removeAsset(i){if(!confirm('Bu kayıt silinsin mi?'))return;const next=assets.filter((_,j)=>i!==j);if(!save('gt2Assets',next)){alert('Kayıt silinemedi.');return}assets=next;render();loadPrices()}
+$('assetForm').onsubmit=e=>{e.preventDefault();const type=$('type').value,amount=positive($('amount').value),buy=positive($('buy').value);if(amount===null||buy===null||(types[type][1]==='adet'&&!Number.isInteger(amount))){alert('Geçerli miktar ve alış fiyatı gir. Adet tam sayı olmalı.');return}const date=$('date').value;if(date&&date>istanbulDay(Date.now())){alert('Alış tarihi gelecekte olamaz.');return}const a={type,amount,buy,date};const next=assets.slice();if(editing<0)next.push(a);else next[editing]=a;if(!save('gt2Assets',next)){alert('Kayıt yapılamadı.');return}assets=next;purchaseInfo=[];closeForm();render();showPage('home');loadPurchaseArchive();loadPrices()};
+function removeAsset(i){if(!confirm('Bu kayıt silinsin mi?'))return;const next=assets.filter((_,j)=>i!==j);if(!save('gt2Assets',next)){alert('Kayıt silinemedi.');return}assets=next;purchaseInfo=[];render();loadPurchaseArchive();loadPrices()}
 function assetHTML(a){const t=types[a.type],p=quote(a.type,'alis'),v=p===null?null:p*a.amount,g=v===null?null:v-a.amount*a.buy;return `<div class="asset"><div class="coin">◉</div><div class="asset-info"><strong>${t[0]}</strong><div class="small">${qty(a.amount)} ${t[1]}</div></div><div class="right"><strong>${money(v)}</strong><div class="small ${g===null?'':sign(g)}">${g===null?'Fiyat bekleniyor':signed(g)}</div></div></div>`}
 function market(keys){return '<div class="market small"><span>ALTIN</span><span>ALIŞ</span><span>SATIŞ</span></div>'+keys.map(k=>`<div class="market"><span>${types[k][0]}${changeLabel(k)}</span><span>${money(quote(k,'alis'))}</span><span class="gold">${money(quote(k,'satis'))}</span></div>`).join('')}
-function render(){const t=totals();$('total').textContent=money(t.value);$('cost').textContent=money(t.cost);$('profit').textContent=t.profit===null?'Fiyat bekleniyor':signed(t.profit);$('rate').textContent=t.profit===null||!t.cost?'—':'%'+(t.profit/t.cost*100).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});$('profit').className=$('rate').className=t.profit===null?'small':sign(t.profit);$('homeAssets').innerHTML=assets.map(assetHTML).join('')||'<p class="small">Henüz altın eklenmedi.</p>';$('walletAssets').innerHTML=assets.map((a,i)=>`<div class="card">${assetHTML(a)}<div class="small">Maliyet: ${money(a.amount*a.buy)} · Birim: ${money(a.buy)}</div><div class="small">Alış tarihi: ${a.date||'Belirtilmedi'}</div><div class="row"><button class="link" onclick="openForm(${i})">Düzenle</button><button class="link red" onclick="removeAsset(${i})">Sil</button></div></div>`).join('')||'<p class="small">Cüzdan boş.</p>';$('homeMarket').innerHTML=market(['gram','bilezik','ceyrek','yarim']);$('allMarket').innerHTML=market(Object.keys(types));calculate();drawChart();renderGoals();renderIndicative()}
+function render(){const t=totals();$('total').textContent=money(t.value);$('cost').textContent=money(t.cost);$('profit').textContent=t.profit===null?'Fiyat bekleniyor':signed(t.profit);$('rate').textContent=t.profit===null||!t.cost?'—':'%'+(t.profit/t.cost*100).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});$('profit').className=$('rate').className=t.profit===null?'small':sign(t.profit);$('homeAssets').innerHTML=assets.map(assetHTML).join('')||'<p class="small">Henüz altın eklenmedi.</p>';$('walletAssets').innerHTML=assets.map((a,i)=>`<div class="card">${assetHTML(a)}<div class="small">Maliyet: ${money(a.amount*a.buy)} · Birim: ${money(a.buy)}</div><div class="small">${purchaseDateLabel(a,i)}</div><div class="row"><button class="link" onclick="openForm(${i})">Düzenle</button><button class="link red" onclick="removeAsset(${i})">Sil</button></div></div>`).join('')||'<p class="small">Cüzdan boş.</p>';$('homeMarket').innerHTML=market(['gram','bilezik','ceyrek','yarim']);$('allMarket').innerHTML=market(Object.keys(types));calculate();drawChart();renderGoals();renderIndicative()}
 function calculate(){const k=$('calcType').value,m=$('mode').value,n=num($('calcAmount').value),p=quote(k,m==='sell'?'alis':'satis'),u=types[k][1];$('calcLabel').textContent=m==='buy'?'Bütçe (TL)':'Miktar ('+u+')';$('unitPrice').textContent='Birim fiyat: '+money(p);$('result').textContent=p===null||!Number.isFinite(n)||n<0?'—':m==='buy'?qty(u==='adet'?Math.floor(n/p):Math.floor(n/p*10000)/10000)+' '+u:money(n*p)}
 $('calcType').onchange=$('mode').onchange=$('calcAmount').oninput=calculate;
 function parseGramhane(d){if(d?.meta?.status!=='success')throw Error('Geçersiz Gramhane yanıtı');const prices={};for(const [k,t] of Object.entries(types)){const q=d.kurlar?.[t[2]]||d.ziynet_ve_diger?.[t[2]];if(q&&(positive(q.alis)!==null||positive(q.satis)!==null))prices[k]={alis:positive(q.alis),satis:positive(q.satis),change:q.yuzde==null?null:num(q.yuzde)}}const stamp=String(d.meta.tarih||'');return {prices,time:Date.parse(stamp.replace(' ','T')+(/(?:Z|[+-]\d\d:\d\d)$/.test(stamp)?'':'+03:00')),source:'Gramhane'}}
@@ -134,8 +138,8 @@ function drawSeries(id,readId,data,daily=false,window=null){
  const box=$(id),read=$(readId);
  const domain=window||chartWindow(data,0),first=domain.start,last=domain.end,dur=Math.max(1,last-first);
  const W=340,H=190,L=8,R=263,T=12,B=151;
- const x=p=>L+(p.time-first)/dur*(R-L);
- const tick=t=>new Date(t).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',...(domain.days===1||(!domain.days&&dur<=DAY&&!daily)?{hour:'2-digit',minute:'2-digit'}:domain.days===365||dur>180*DAY?{month:'short',year:'2-digit'}:{day:'2-digit',month:'2-digit'})});
+ const x=p=>data.length===1?(L+R)/2:L+(p.time-first)/dur*(R-L);
+ const tick=t=>new Date(t).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',...(!daily&&dur<=DAY?{hour:'2-digit',minute:'2-digit'}:domain.days===365||dur>180*DAY?{month:'short',year:'2-digit'}:{day:'2-digit',month:'2-digit'})});
  const ticks=[0,.5,1].map((f,i)=>`<text x="${L+f*(R-L)}" y="177" text-anchor="${['start','middle','end'][i]}" class="axis">${tick(first+f*dur)}</text>`).join('');
  const low=data.length?Math.min(...data.map(p=>p.value)):0,high=data.length?Math.max(...data.map(p=>p.value)):1;
  const mid=(low+high)/2,span=Math.max(high-low,Math.abs(mid)*.005,1),min=Math.max(0,mid-span*.62),max=mid+span*.62;
@@ -149,14 +153,130 @@ function drawSeries(id,readId,data,daily=false,window=null){
  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${periodNames[domain.days]||'Fiyat'} grafiği"><defs><linearGradient id="fill-${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e4c47d" stop-opacity=".25"/><stop offset="100%" stop-color="#e4c47d" stop-opacity="0"/></linearGradient></defs>${grid}${ticks}${plot}${marker}<rect x="${L}" y="${T}" width="${R-L}" height="${B-T}" fill="transparent"/></svg>`;
  if(!p){read.textContent='';return;}
  const svg=box.querySelector('svg');
- function select(p){const xx=x(p),yy=y(p),line=svg.querySelector('[data-cross]'),dot=svg.querySelector('[data-dot]');line.setAttribute('x1',xx);line.setAttribute('x2',xx);dot.setAttribute('cx',xx);dot.setAttribute('cy',yy);read.textContent=chartDate(p.time,daily)+' · '+money(p.value)}
- function move(e){const m=svg.getScreenCTM();if(!m)return;const local=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());const t=first+Math.max(0,Math.min(1,(local.x-L)/(R-L)))*dur;if(t<data[0].time-dur*.015||t>p.time+dur*.015){read.textContent='Bu tarihte kayıt yok';return;}let a=0,b=data.length-1;while(a<b){const m=(a+b)>>1;if(data[m].time<t)a=m+1;else b=m}select(a>0&&Math.abs(data[a-1].time-t)<Math.abs(data[a].time-t)?data[a-1]:data[a])}
+ function select(p){const xx=x(p),yy=y(p),line=svg.querySelector('[data-cross]'),dot=svg.querySelector('[data-dot]');line.setAttribute('x1',xx);line.setAttribute('x2',xx);dot.setAttribute('cx',xx);dot.setAttribute('cy',yy);read.textContent=chartDate(p.time,daily)+' · '+money(p.value)+(p.kind?' · '+p.kind:'')}
+ function move(e){const m=svg.getScreenCTM();if(!m)return;const local=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());const t=first+Math.max(0,Math.min(1,(local.x-L)/(R-L)))*dur;if(data.length===1){select(p);return;}if(t<data[0].time-dur*.015||t>p.time+dur*.015){read.textContent='Bu tarihte kayıt yok';return;}let a=0,b=data.length-1;while(a<b){const m=(a+b)>>1;if(data[m].time<t)a=m+1;else b=m}select(a>0&&Math.abs(data[a-1].time-t)<Math.abs(data[a].time-t)?data[a-1]:data[a])}
  svg.addEventListener('pointerdown',move);svg.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)move(e)});select(p);
 }
-function drawChart(){const domain=chartWindow(history,days);const h=history.filter(x=>x.time>=domain.start&&x.time<=domain.end);drawSeries('chart','chartRead',h,false,domain);$('chartInfo').textContent=periodNames[days]+(h.length&&h[0].time>domain.start+(domain.end-domain.start)*.05?' · Geçmiş henüz birikiyor':!h.length?' · Kayıt bekleniyor':'')}
+// Filter the selected range, then fit the actual observed time span.
+function observedWindow(data,days,now=Date.now(),daily=false){
+ const requested=chartWindow(data,days,now);
+ const h=data.filter(p=>p.time>=requested.start&&p.time<=requested.end);
+ if(!h.length)return {h,domain:requested};
+ const a=h[0].time,b=h[h.length-1].time;
+ const pad=a===b?(daily?DAY/2:60000):0;
+ return {h,domain:{start:a-pad,end:b+pad,days}};
+}
+function drawChart(){
+ const gold=graphMode==='gold';
+ $('retryPurchase').hidden=gold||purchaseBusy||!purchaseError;
+ $('purchaseNote').textContent='';
+ if(gold){
+ $('graphHeading').textContent='Gram altın · TL / gram · Piyasa kapanışları';
+ if(days===1){$('chart').innerHTML='<div class="chart-placeholder">Arşiv günlük kapanış verisi içeriyor.<br>Haftalık veya daha uzun dönem seç.</div>';$('chartRead').textContent='';$('chartInfo').textContent='Gün içi piyasa arşivi mevcut değil.';return;}
+ const {h,domain}=observedWindow(homeArchive||[],days,Date.now(),true);drawSeries('chart','chartRead',h,true,domain);
+ $('chartInfo').textContent=periodNames[days]+' · '+(homeArchiveBusy?'Arşiv yükleniyor…':homeArchiveError||'DolarKaç arşivi');return;
+ }
+ const model=buildPurchaseSeries(assets,purchaseInfo,purchaseData,Date.now());
+ const daily=days!==1&&model.length>0;
+ const series=daily?model:history;
+ const {h,domain}=observedWindow(series,days,Date.now(),daily);
+ $('graphHeading').textContent=daily?'Alıştan bugüne · Tahmini geçmiş değer (TL)':'Cihazda kaydedilen gerçek değerler · TL';
+ drawSeries('chart','chartRead',h,daily,domain);
+ let note=periodNames[days];
+ if(purchaseBusy)note+=' · Alış geçmişi yükleniyor…';
+ else if(!h.length)note+=' · Bu dönemde veri yok';
+ else if(h.length===1)note+=' · Tek değer kaydı';
+ else note+=' · '+chartDate(h[0].time,daily)+' – '+chartDate(h[h.length-1].time,daily);
+ $('chartInfo').textContent=note;
+ if(daily){const estimates=purchaseInfo.some(x=>x?.estimated),proxy=purchaseInfo.some(x=>x?.proxy);$('purchaseNote').textContent=(estimates?'Tahmini alış tarihleri kullanılıyor. ':'')+(proxy?'Bazı altınlar için saflığa göre hesaplanan teorik değer kullanılıyor. ':'')+'Geçmiş: alış maliyeti ve günlük piyasa kapanışlarından yeniden hesaplandı; kesin bozdurma geçmişi değildir. Eksik günler doldurulmaz. Kaynak: DolarKaç (CC BY 4.0).';}
+ else if(days!==1&&assets.length&&!purchaseBusy)$('purchaseNote').textContent='Geçmiş fiyat veya uygun alış tarihi bulunamadı. Cüzdanda alış tarihini kontrol et. Şimdilik cihazdaki kayıtlar gösteriliyor.';
+ else if(days===1)$('purchaseNote').textContent='Son 24 saat için cihazda kaydedilmiş değerler kullanılır. Gün içi arşiv bulunmuyor.';
+}
+function setGraphMode(mode){
+ graphMode=mode;
+ for(const [id,on] of [['personalGraph',mode==='personal'],['goldGraph',mode==='gold']]){$(id).classList.toggle('active',on);$(id).setAttribute('aria-pressed',String(on));}
+ if(mode==='gold'&&days===1){const buttons=document.querySelectorAll('#home .periods button');setPeriod(30,buttons[2]);}else drawChart();
+ if(mode==='gold'&&!homeArchiveBusy&&(!homeArchive||homeArchiveError))loadHomeArchive();
+}
+async function loadHomeArchive(){
+ const saved=read('gt4Archive-gram',null);if(Array.isArray(saved?.data)){homeArchive=saved.data;drawChart();if(Date.now()-saved.fetched<3600000)return;}
+ homeArchiveBusy=true;homeArchiveError='';drawChart();const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000);
+ try{const r=await fetch('https://raw.githubusercontent.com/DolarKac/turkish-lira-fx-gold-dataset/main/data/gram.csv',{signal:ctrl.signal});if(!r.ok)throw Error('HTTP '+r.status);homeArchive=parseArchive(await r.text());save('gt4Archive-gram',{data:homeArchive,fetched:Date.now()});}
+ catch(e){homeArchiveError='Arşiv alınamadı; tekrar deneyin.';}finally{clearTimeout(timer);homeArchiveBusy=false;if(graphMode==='gold')drawChart();}
+}
 function parseArchive(csv){const lines=csv.trim().split(/\r?\n/),head=lines.shift()?.replace(/^\uFEFF/,'').trim().split(',');if(!head||head[0]!=='date'||head[4]!=='close')throw Error('Arşiv biçimi değişmiş');const byDate=new Map();for(const line of lines){const a=line.split(',');if(!/^\d{4}-\d{2}-\d{2}$/.test(a[0])||a[5]?.trim()!=='TRY')continue;const time=Date.parse(a[0]+'T12:00:00+03:00'),value=positive(a[4]);if(Number.isFinite(time)&&value!==null)byDate.set(time,{time,value})}const result=[...byDate.values()].sort((a,b)=>a.time-b.time);if(!result.length)throw Error('Arşiv boş');return result}
 function setArchivePeriod(d,b){archiveDays=d;document.querySelectorAll('#archivePeriods button').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))});drawArchive()}
-function drawArchive(){const all=archiveData||[],domain=chartWindow(all,archiveDays);const data=all.filter(p=>p.time>=domain.start&&p.time<=domain.end);drawSeries('marketChart','marketRead',data,true,domain);const last=all[all.length-1];$('archiveInfo').textContent=periodNames[archiveDays]+' · '+(archiveLoading?'Arşiv yükleniyor… ':archiveError?archiveError+' ':'')+(last?`Son arşiv tarihi: ${chartDate(last.time,true)}. Eksik günler doldurulmaz.`:'')}
+function drawArchive(){const all=archiveData||[],{h:data,domain}=observedWindow(all,archiveDays,Date.now(),true);drawSeries('marketChart','marketRead',data,true,domain);const last=all[all.length-1];$('archiveInfo').textContent=periodNames[archiveDays]+' · '+(archiveLoading?'Arşiv yükleniyor… ':archiveError?archiveError+' ':'')+(last?`Son arşiv tarihi: ${chartDate(last.time,true)}. Eksik günler doldurulmaz.`:'')}
 async function loadArchive(force=false){const k=$('archiveType').value,token=++archiveToken;archiveKey=k;archiveError='';const saved=read('gt4Archive-'+k,null);archiveData=Array.isArray(saved?.data)?saved.data:null;if(!force&&archiveData&&Date.now()-saved.fetched<3600000){archiveLoading=false;drawArchive();return}archiveLoading=true;drawArchive();const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000);try{const r=await fetch('https://raw.githubusercontent.com/DolarKac/turkish-lira-fx-gold-dataset/main/data/'+k+'.csv',{signal:ctrl.signal});if(!r.ok)throw Error('HTTP '+r.status);const data=parseArchive(await r.text());if(token!==archiveToken)return;archiveData=data;save('gt4Archive-'+k,{data,fetched:Date.now()})}catch(e){if(token===archiveToken)archiveError='Arşiv bağlantısı kurulamadı.'}finally{clearTimeout(timer);if(token===archiveToken){archiveLoading=false;drawArchive()}}}
-render();status();loadPrices();setInterval(()=>{if(!document.hidden)loadPrices()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadPrices()});
+
+// 4.4: reconstruction is separate from actual local observations.
+function istanbulDay(t){return new Date(t+10800000).toISOString().slice(0,10)}
+function dayTime(d){return Date.parse(d+'T12:00:00+03:00')}
+function parseDailyJSON(d,now=Date.now()){
+ if(!Array.isArray(d?.points))throw Error('Günlük arşiv biçimi değişmiş');
+ const result=new Map();for(const row of d.points){if(!Array.isArray(row)||row.length<5)continue;const ts=Number(row[0]),v=positive(row[4]);if(!Number.isFinite(ts)||ts<=0||v===null)continue;const t=dayTime(istanbulDay(ts*1000));if(t<=now+DAY&&istanbulDay(t)<=istanbulDay(now))result.set(t,{time:t,value:v});}
+ const rows=[...result.values()].sort((a,b)=>a.time-b.time);if(!rows.length)throw Error('Arşiv boş');return rows;
+}
+async function fetchDaily(url,parser){const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000);try{const r=await fetch(url,{signal:ctrl.signal});if(!r.ok)throw Error('HTTP '+r.status);return await parser(r)}finally{clearTimeout(timer)}}
+const purity={bilezik:22/24,ayar24:1,ayar18:18/24,ayar14:14/24,has:1};
+async function getPurchaseData(k,force=false){
+ const old=read('gt44Archive-'+k,null);if(!force&&Array.isArray(old?.rows)&&old.rows.length&&Date.now()-old.fetched<3600000)return old;
+ let rows=null,proxy=false;
+ const id=types[k][3];
+ if(id){try{rows=await fetchDaily('https://dolarkac.com/api/history-csv?id='+encodeURIComponent(id)+'&from=2000-01-01&format=json',async r=>parseDailyJSON(await r.json()))}catch(e){}}
+ if(!rows&&(k==='gram'||k==='ceyrek')){try{rows=await fetchDaily('https://raw.githubusercontent.com/DolarKac/turkish-lira-fx-gold-dataset/main/data/'+k+'.csv',async r=>parseArchive(await r.text()))}catch(e){const saved=read('gt4Archive-'+k,null);if(Array.isArray(saved?.data)&&saved.data.length)rows=saved.data;}}
+ if(!rows&&Array.isArray(old?.rows)&&old.rows.length&&!old.proxy)return old;
+ if(!rows&&Object.hasOwn(purity,k)){
+  const base=await getPurchaseData('gram',force);if(base?.rows?.length){proxy=true;rows=base.rows.map(p=>({time:p.time,value:p.value*purity[k]}));}
+ }
+ if(!rows&&Array.isArray(old?.rows)&&old.rows.length)return old;
+ if(!rows)return null;
+ const result={rows,proxy,fetched:Date.now()};save('gt44Archive-'+k,result);return result;
+}
+function resolvePurchase(a,source,now=Date.now()){
+ const rows=(source?.rows||[]).filter(p=>istanbulDay(p.time)<=istanbulDay(now));
+ if(a.date){return {date:a.date,estimated:false,proxy:!!source?.proxy,valid:a.date<=istanbulDay(now)}}
+ if(!rows.length)return null;
+ let best=null,err=Infinity;
+ for(const p of rows){const diff=Math.abs(p.value-a.buy)/a.buy;if(diff<err-1e-12||(Math.abs(diff-err)<=1e-12&&p.time>(best?.time||0))){best=p;err=diff}}
+ if(!best||err>.05)return null;
+ return {date:istanbulDay(best.time),estimated:true,proxy:!!source.proxy,price:best.value,error:err,valid:true};
+}
+function purchaseDateLabel(a,i){
+ if(a.date)return 'Alış tarihi: '+a.date;
+ const p=purchaseInfo[i];if(p?.estimated)return 'Tahmini alış tarihi: '+p.date+' · '+money(p.price)+(p.proxy?' (teorik metal fiyatı)':' (arşiv kapanışı)')+' · Fark: %'+(p.error*100).toLocaleString('tr-TR',{maximumFractionDigits:2})+' · Düzenle ile doğrula';
+ return purchaseBusy?'Alış tarihi: Aranıyor…':'Alış tarihi: Belirtilmedi / güvenilir yakın fiyat yok';
+}
+function buildPurchaseSeries(list,infos,sources,now=Date.now()){
+ if(!list.length||infos.length!==list.length||infos.some(x=>!x?.valid))return [];
+ const today=istanbulDay(now),maps=list.map(a=>new Map((sources[a.type]?.rows||[]).map(p=>[istanbulDay(p.time),p.value])));
+ const starts=infos.map(x=>x.date),first=starts.reduce((a,b)=>a<b?a:b);
+ const keys=new Set(starts);maps.forEach(m=>m.forEach((v,d)=>{if(d>=first&&d<today)keys.add(d)}));
+ const out=[];
+ for(const d of [...keys].sort()){
+  if(d>today)continue;let value=0,ok=true,hasCost=false;
+  for(let i=0;i<list.length;i++){
+   if(d<starts[i])continue;
+   const a=list[i],p=d===starts[i]?a.buy:maps[i].get(d);
+   if(!Number.isFinite(p)){ok=false;break}if(d===starts[i])hasCost=true;value+=a.amount*p;
+  }
+  if(ok)out.push({time:d===today?Math.min(now,dayTime(d)):dayTime(d),value,kind:hasCost?'Alış maliyeti dahil':'Tahmini piyasa değeri'});
+ }
+ const v=totals().value;
+ if(Number.isFinite(v)&&Number.isFinite(cache?.time)&&cache.time<=now+60000&&istanbulDay(cache.time)>=starts.reduce((a,b)=>a>b?a:b)){
+  const last=out[out.length-1];if(!last||cache.time>last.time)out.push({time:cache.time,value:v,kind:'Son bozdurma değeri'});
+ }
+ // A cost point and a live point alone do not imply an available historical archive.
+ if(!out.some(p=>p.kind==='Tahmini piyasa değeri')&&!list.every((a,i)=>sources[a.type]?.rows?.length||starts[i]===today))return [];
+ return out;
+}
+async function loadPurchaseArchive(force=false){
+ const token=++purchaseGeneration;purchaseBusy=true;purchaseError=false;purchaseInfo=[];render();
+ const snapshot=assets.slice(),keys=[...new Set(snapshot.map(a=>a.type))];
+ const next={};await Promise.all(keys.map(async k=>{try{next[k]=await getPurchaseData(k,force)}catch(e){next[k]=null}}));
+ if(token!==purchaseGeneration)return;
+ purchaseData=next;purchaseInfo=snapshot.map(a=>resolvePurchase(a,next[a.type]));purchaseBusy=false;
+ purchaseError=keys.some(k=>!next[k]||next[k].proxy)||purchaseInfo.some(p=>!p?.valid);render();
+}
+$('date').max=istanbulDay(Date.now());render();status();loadPrices();loadPurchaseArchive();setInterval(()=>{if(!document.hidden)loadPrices()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadPrices()});
 </script></body></html>
